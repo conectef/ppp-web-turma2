@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestão de Pedidos</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section class="section">
+    <div class="container">
+      <h1 class="title">Gestão de Pedidos</h1>
+      <p>Aqui você poderá acompanhar e gerenciar os pedidos em tempo real.</p>
+      <!-- Funcionalidades de pedidos serão implementadas aqui -->
+    </div>
+  </section>
+  <script>
+    // Recupera token do localStorage
+    const token = localStorage.getItem('token');
+    const pedidosDiv = document.createElement('div');
+
+    async function carregarPedidos() {
+      if (!token) {
+        pedidosDiv.innerHTML = '<p class="has-text-danger">Token não encontrado. Faça login novamente.</p>';
+        document.body.appendChild(pedidosDiv);
+        return;
+      }
+      try {
+        const res = await fetch('/pedidos', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.status === 200 && Array.isArray(data)) {
+          let html = '<h2 class="subtitle">Pedidos</h2><ul>';
+          data.forEach(p => {
+            html += `<li>Mesa: ${p.mesa} | Itens: ${p.itens.join(', ')}</li>`;
+          });
+          html += '</ul>';
+          pedidosDiv.innerHTML = html;
+        } else {
+          pedidosDiv.innerHTML = `<p class='has-text-danger'>${data.message || 'Erro ao buscar pedidos.'}</p>`;
+        }
+      } catch (err) {
+        pedidosDiv.innerHTML = '<p class="has-text-danger">Erro de conexão.</p>';
+      }
+      document.body.appendChild(pedidosDiv);
+    }
+    carregarPedidos();
+  </script>
+</body>
+</html>

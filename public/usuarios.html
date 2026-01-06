@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestão de Usuários</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section class="section">
+    <div class="container">
+      <h1 class="title">Gestão de Usuários</h1>
+      <p>Aqui você pode cadastrar, editar e excluir funcionários.</p>
+      <!-- Funcionalidades de usuários serão implementadas aqui -->
+    </div>
+  </section>
+  <script>
+    // Recupera token do localStorage
+    const token = localStorage.getItem('token');
+    const usuariosDiv = document.createElement('div');
+
+    async function carregarUsuarios() {
+      if (!token) {
+        usuariosDiv.innerHTML = '<p class="has-text-danger">Token não encontrado. Faça login novamente.</p>';
+        document.body.appendChild(usuariosDiv);
+        return;
+      }
+      try {
+        const res = await fetch('/api/usuarios', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.status === 200 && Array.isArray(data)) {
+          let html = '<h2 class="subtitle">Usuários</h2><ul>';
+          data.forEach(u => {
+            html += `<li>Nome: ${u.nome} | Tipo: ${u.tipo}</li>`;
+          });
+          html += '</ul>';
+          usuariosDiv.innerHTML = html;
+        } else {
+          usuariosDiv.innerHTML = `<p class='has-text-danger'>${data.message || 'Erro ao buscar usuários.'}</p>`;
+        }
+      } catch (err) {
+        usuariosDiv.innerHTML = '<p class="has-text-danger">Erro de conexão.</p>';
+      }
+      document.body.appendChild(usuariosDiv);
+    }
+    carregarUsuarios();
+  </script>
+</body>
+</html>
